@@ -2,7 +2,7 @@
 
 A small task manager built with plain PHP and SQLite for the OS Lab Docker & GitHub assignment. Add tasks, mark them complete or pending, and delete them. A Docker volume keeps tasks saved independently of the container.
 
-This is a single-user learning project with no accounts or authentication. The Docker command below makes it accessible only from your own computer.
+This is a single-user learning project with no accounts or authentication. The local Docker command below makes it accessible only from your own computer.
 
 ## Stack
 
@@ -109,6 +109,72 @@ php -S 127.0.0.1:8080 -t public
 Open <http://127.0.0.1:8080>. Stop the server with `Ctrl+C`. This development server is for local testing only.
 
 Local mode stores tasks in `storage/tasks.sqlite`, separately from the Docker volume. The storage directory must be writable by PHP; generated data is ignored by Git.
+
+## Deploy on an Ubuntu VPS
+
+Run these commands in an SSH session on an Ubuntu VPS with a public IP address. This deployment publishes the learning application on port `8080`, where visitors can view and change its tasks.
+
+### Install Git and Docker
+
+Install the Docker Engine package maintained by Ubuntu and start its service:
+
+```bash
+sudo apt update
+sudo apt install -y git docker.io
+sudo systemctl enable --now docker
+```
+
+Verify Git and Docker. The Docker output should include both Client and Server details, and the service status should be `active`:
+
+```bash
+git --version
+sudo docker version
+sudo systemctl is-active docker
+```
+
+### Clone, build, and run
+
+Clone the Assignment 2 repository and build the image on the VPS:
+
+```bash
+git clone https://github.com/majedabumathkour83-creator/TaskTrack-PHP.git
+cd TaskTrack-PHP
+sudo docker build --pull -t tasktrack-php .
+```
+
+Start the container with persistent SQLite storage and automatic restart after a server reboot:
+
+```bash
+sudo docker run -d \
+  --name tasktrack \
+  --restart unless-stopped \
+  -p 8080:80 \
+  -v tasktrack-data:/var/www/storage \
+  tasktrack-php
+```
+
+The VPS command publishes port `8080` on the server's network interfaces. The local command earlier in this README binds to `127.0.0.1` for access from the same computer.
+
+### Open the port and verify deployment
+
+Allow inbound TCP port `8080` in the VPS provider's firewall. In Amazon Lightsail, open the instance's **Networking** tab and add a firewall rule with **Application: Custom**, **Protocol: TCP**, and **Port: 8080**. Set the source to `0.0.0.0/0` to allow public IPv4 access. If UFW is enabled on Ubuntu, also run `sudo ufw allow 8080/tcp`.
+
+For a stable production address in Lightsail, create a static IPv4 address in the same region and attach it to this instance. The default dynamic public IPv4 address can change after stopping and starting the instance.
+
+```bash
+sudo docker ps
+sudo docker logs tasktrack
+```
+
+In your own browser, open `http://VPS_PUBLIC_IP:8080`, replacing `VPS_PUBLIC_IP` with the server's actual public IP address. Add a task, change its completion status, and delete a task. Add another task, run `sudo docker restart tasktrack`, and refresh the page to confirm that its data persists.
+
+## Production URL
+
+<http://13.60.119.187:8080>
+
+The project was deployed on 3 December 2026 to an Amazon Lightsail Ubuntu 24.04 LTS instance in Stockholm (`eu-north-1`). The instance has 2 vCPUs, 2 GB RAM, and a 60 GB SSD. Its listed price is US$12 per month; the initial deployment uses AWS Free Tier credits.
+
+The production address is a Lightsail static IPv4 address attached to `tasktrack-vps`. The running container uses the `tasktrack-data` volume and the `unless-stopped` restart policy. Adding, completing, reopening, and deleting tasks were verified. Saved tasks also survived removing and recreating the container with the same volume.
 
 ## Project structure
 
