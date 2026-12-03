@@ -1,5 +1,11 @@
 # Technical Notes
 
+## First VPS deployment
+
+Finding a free VPS that could run for a reasonable time was my biggest challenge. I needed at least three months without a bank card or weekly renewal. Many free offers did not meet these conditions. I chose AWS Lightsail with AWS Free Plan credits. The listed plan costs US$12 per month. The credits cover the cost until they run out or expire. This is not free hosting forever.
+
+Another challenge was understanding ports and public access. I mapped server port 8080 to port 80 inside Docker and allowed TCP port 8080 in the Lightsail firewall. Then I could open the website using the server's public IP address. I also used a static IP to keep the address stable and a Docker volume to keep saved tasks when replacing the container.
+
 ## Docker problem and solution
 
 The first build attempt failed with a connection error mentioning `dockerDesktopLinuxEngine`. The Docker command was installed, but the Linux engine was unavailable.
