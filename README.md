@@ -176,6 +176,8 @@ The project was deployed on 3 December 2026 to an Amazon Lightsail Ubuntu 24.04 
 
 The production address is a Lightsail static IPv4 address attached to `tasktrack-vps`. The running container uses the `tasktrack-data` volume and the `unless-stopped` restart policy. Adding, completing, reopening, and deleting tasks were verified. Saved tasks also survived removing and recreating the container with the same volume.
 
+The five deployment screenshots are in [docs/screenshots/assignment3](docs/screenshots/assignment3/): Git and Docker verification, cloning the repository, building the image, the running container, and the live application.
+
 ## Project structure
 
 ```text
